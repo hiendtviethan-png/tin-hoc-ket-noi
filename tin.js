@@ -82,35 +82,57 @@ function ghiOn(k,dung){var o=st.on[k];
 function layMuc(k){var p=k.split('.'),R=doc(p[0],p[1]),b=R&&R.buoi[p[2]-1];return b&&b.items[p[3]]}
 
 /* ---- các trang ---- */
-function trang(h){app.innerHTML=h;window.scrollTo(0,0)}
+function capCua(g){g=+g;return !g?'':g<6?'th':g<10?'cs':'pt'}
+function datCap(g){var d=document.documentElement,c=capCua(g);if(c)d.setAttribute('data-cap',c);else d.removeAttribute('data-cap')}
+function trang(h){app.innerHTML=h;window.scrollTo(0,0);var t=app.querySelector('h1');document.title=(t&&location.hash.length>2?t.textContent+' · ':'')+'Tự học Tin học lớp 3–12'}
+/* Tiến độ từng bước, mỗi ô là một bước */
+function oBuoc(i,n,nhan){var h='';for(var j=0;j<n;j++)h+='<i'+(j<i?' class="x"':j===i?' class="n"':'')+'></i>';return '<div class="vach" role="progressbar" aria-valuemin="0" aria-valuenow="'+i+'" aria-valuemax="'+n+'" aria-label="'+nhan+'">'+h+'</div>'}
+function cuonToi(e){if(e)e.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
 function thanh(ve,chu){return '<div class="w rong bar"><a href="#'+ve+'">← '+chu+'</a><span class="hg" style="gap:20px"><a href="#/on">Ôn tập'+(canOn().length?' ('+canOn().length+')':'')+'</a><a href="#/clip">Kho clip</a><a href="#/thu">Chạy thử</a><a href="#/so-tay">Sổ tay</a></span></div>'}
-var CHAN='<footer><div class="w rong">Lộ trình theo tên bài trong bộ sách Kết nối tri thức với cuộc sống. Các em học cùng sách giáo khoa. Phần giảng, câu hỏi, bài thực hành và clip do người làm trang biên soạn; đây không phải trang của Nhà xuất bản.</div></footer>';
+var CHAN='<footer><div class="w rong"><p><a href="#/gioi-thieu">Giới thiệu chương trình</a></p>Lộ trình theo tên bài trong bộ sách Kết nối tri thức với cuộc sống. Các em học cùng sách giáo khoa. Phần giảng, câu hỏi, bài thực hành và clip do người làm trang biên soạn; đây không phải trang của Nhà xuất bản.</div></footer>';
+function buoiLop(g){var s=[0,0];Object.keys(CO[g]||{}).forEach(function(u){var d=demXong(g,u);s[0]+=d[0];s[1]+=d[1]});return s}
+/* Bảng điểm ảnh: 9 hàng, mỗi hàng 16 ô = 2 byte */
+var ANH=['0000000000000000','0111110111010001','0001000010011001','0001000010011001','0001000010010101','0001000010010011','0001000010010011','0001000111010001','0000000000000000'];
+function bangAnh(){return '<figure class="anh"><div class="o" role="group" aria-label="Bảng điểm ảnh vẽ chữ TIN. Dùng phím mũi tên để di chuyển, phím cách để bật tắt ô.">'+ANH.map(function(r,y){return r.split('').map(function(c,x){return '<button type="button" class="'+(x<6?'a':x<10?'b':'c')+'" style="--t:'+(x*18+y*12)+'ms" aria-pressed="'+(c==='1')+'" aria-label="Hàng '+(y+1)+', cột '+(x+1)+'" tabindex="'+(x||y?-1:0)+'"></button>'}).join('')}).join('')+'</div><figcaption><span>Chạm vào ô để bật hoặc tắt. Máy tính nhớ hình này bằng 144 số 0 và 1.</span><code class="nhi" aria-live="polite">Hàng 2: 01111101 11010001</code></figcaption></figure>'}
+function noiAnh(){var n=$$('.o button'),m=$('.nhi');if(!n.length)return;
+  function doc2(y){var t=n.slice(y*16,y*16+16).map(function(e){return e.getAttribute('aria-pressed')==='true'?1:0}).join('');m.textContent='Hàng '+(y+1)+': '+t.slice(0,8)+' '+t.slice(8)}
+  n.forEach(function(e,i){e.onclick=function(){e.setAttribute('aria-pressed',e.getAttribute('aria-pressed')!=='true');doc2(Math.floor(i/16))};
+    e.onkeydown=function(v){var d={ArrowRight:1,ArrowLeft:-1,ArrowDown:16,ArrowUp:-16}[v.key],t=n[i+d];if(!d||!t)return;v.preventDefault();e.tabIndex=-1;t.tabIndex=0;t.focus()}})}
+function phimLop(a){return '<div class="lop">'+a.map(function(g){var s=buoiLop(g);return '<a href="#/'+g+'"><b class="phim-so">'+g+'</b><span>Lớp '+g+'</span>'+(s[0]?'<span class="mo">'+s[0]+'/'+s[1]+' buổi</span>':'')+'</a>'}).join('')+'</div>'}
+var LENH={10:'ten = input()\nfor i in range(3):\n    print("Chào", ten)',11:"SELECT ten, diem\nFROM hoc_sinh\nWHERE lop = '11A1';",12:'<h1>Trang của em</h1>\n<p>Xin chào!</p>\n<a href="bai.html">Vào học</a>'};
+var TEP={10:'chao.py',11:'hoi.sql',12:'trang.html'};
+function cuaSo(g){return '<div class="cua-so" aria-hidden="true"><span>'+TEP[g]+'</span><pre>'+LENH[g].split('\n').map(function(d){return '<i></i>'+esc(d).replace(/(&quot;.*?&quot;|'[^']*')/g,'<s>$1</s>').replace(/\b(for|in|print|input|range|SELECT|FROM|WHERE)\b/g,'<u>$1</u>').replace(/(&lt;\/?)(h1|p|a)\b/g,'$1<u>$2</u>')}).join('\n')+'</pre></div>'}
 function nha(){
-  var n=canOn().length;
-  function khoi(t,p,a){return '<section><h2>'+t+'</h2><p class="mo">'+p+'</p><div class="lop">'+a.map(function(g){var s=[0,0];Object.keys(CO[g]||{}).forEach(function(u){var d=demXong(g,u);s[0]+=d[0];s[1]+=d[1]});return '<a href="#/'+g+'"><b>'+g+'</b><span>Lớp '+g+'</span><span>'+(s[0]?'Đã học '+s[0]+'/'+s[1]+' buổi':'Chưa học')+'</span></a>'}).join('')+'</div></section>'}
-  var nc=Object.keys(CL).length;
-  trang('<header class="to"><div class="w rong"><h1>Tự học Tin học<br>lớp 3 đến lớp 12</h1><p>Theo lộ trình sách Kết nối tri thức với cuộc sống. Xem clip ngắn, làm bài tập và chạy thử chương trình ngay trên trang.</p></div></header><main class="w rong">'+
-  (tenCuoi()?'<section><h2>Học tiếp</h2><div class="hg"><a class="nut" href="#/'+st.cuoi.replace(/\./g,'/')+'">Lớp '+st.cuoi.split('.')[0]+': '+esc(tenCuoi())+'</a>'+(n?'<a class="nut nh" href="#/on">Ôn '+n+' câu đến hạn</a>':'')+'</div></section>':'')+
-  khoi('Tiểu học','Làm quen máy tính, tìm thông tin, tạo bài trình chiếu và chương trình đầu tiên.',[3,4,5])+
-  khoi('Trung học cơ sở','Hiểu thông tin và mạng, dùng bảng tính, nghĩ theo thuật toán.',[6,7,8,9])+
-  khoi('Trung học phổ thông','Lập trình Python, cơ sở dữ liệu và SQL, trang web với HTML và CSS, trí tuệ nhân tạo.',[10,11,12])+
-  '<section><h2>Dùng thêm khi cần</h2><ul class="ds"><li><a href="#/clip"><span class="so">▶</span><span><b>Kho clip</b><span class="mo">'+nc+' clip ngắn dưới một phút, tìm theo từ khóa hoặc chủ đề</span></span><span class="tt">Mở</span></a></li><li><a href="#/thu"><span class="so">›_</span><span><b>Chạy thử</b><span class="mo">Viết và chạy Python, SQL, HTML và CSS ngay trên trang, không cần cài đặt</span></span><span class="tt">Mở</span></a></li></ul></section>'+
-  '<section><h2>Cách học một bài</h2><ol class="buoc"><li><span><b>Đoán trước.</b> Trả lời câu hỏi mở đầu rồi mới xem clip hoặc đọc phần giảng.</span></li><li><span><b>Làm trên máy.</b> Bài có khung lệnh thì tự gõ, bấm Chạy thử, sửa cho đến khi vừa ý rồi mới nộp.</span></li><li><span><b>Sai thì đọc lời giải.</b> Máy chỉ ra chỗ khác nhau và cho học tiếp ngay.</span></li><li><span><b>Ôn đúng hẹn.</b> Câu làm sai tự quay lại sau 1, 3, 7, 14 và 30 ngày trong mục Ôn tập.</span></li></ol></section></main>'+CHAN);
+  datCap('');
+  var n=canOn().length,nc=Object.keys(CL).length,tc=tenCuoi();
+  function khoi(c,hinh,t,p,a){return '<section class="cap" data-cap="'+c+'"><div class="tranh">'+hinh+'</div><div class="trong-cap"><h2>'+t+'</h2><p>'+p+'</p>'+phimLop(a)+'</div></section>'}
+  trang('<header class="mo-dau"><div class="w rong"><div class="loi"><h1>Tự học Tin học<br>lớp 3 đến lớp 12</h1><p>Mỗi buổi một ý nhỏ: xem clip ngắn, làm bài, chạy thử lệnh ngay trên trang. Lộ trình theo sách Kết nối tri thức với cuộc sống.</p><div class="hg">'+(tc?'<a class="nut" href="#/'+st.cuoi.replace(/\./g,'/')+'">Học tiếp lớp '+st.cuoi.split('.')[0]+': '+esc(tc)+'</a>':'<button class="nut" type="button" data-cuon="chon-lop">Chọn lớp để học</button>')+'<a class="nut nh" href="#/gioi-thieu">Giới thiệu chương trình</a>'+(n?'<a class="nut nh" href="#/on">Ôn '+n+' câu đến hạn</a>':'')+'</div></div>'+bangAnh()+'</div></header><main class="w rong">'+
+  '<div class="ba-cap" id="chon-lop">'+
+  khoi('th',HINH('bit'),'Tiểu học','Làm quen máy tính, gõ phím, tìm thông tin và ghép chương trình đầu tiên.',[3,4,5])+
+  khoi('cs','<table aria-hidden="true"><tr><td></td><th>A</th><th>B</th><th>C</th></tr><tr><th>1</th><td>Món</td><td>Giá</td><td>Số</td></tr><tr><th>2</th><td>Vở</td><td>9000</td><td>4</td></tr><tr><th>3</th><td>Tổng</td><td class="ct" colspan="2">=B2*C2</td></tr></table>','Trung học cơ sở','Hiểu thông tin và mạng, làm chủ bảng tính, nghĩ theo thuật toán.',[6,7,8,9])+
+  khoi('pt',cuaSo(10),'Trung học phổ thông','Lập trình Python, truy vấn SQL, làm trang web và hiểu trí tuệ nhân tạo.',[10,11,12])+'</div>'+
+  '<section><h2>Dùng thêm khi cần</h2><ul class="dung-cu"><li><a href="#/clip"><b>Kho clip</b><span>'+nc+' clip dưới một phút, tìm theo từ khóa hoặc chủ đề</span></a></li><li><a href="#/thu"><b>Chạy thử</b><span>Viết và chạy Python, SQL, HTML mà không cần cài đặt</span></a></li><li><a href="#/so-tay"><b>Sổ tay</b><span>Tra nhanh thuật ngữ của mọi lớp</span></a></li><li><a href="#/on"><b>Ôn tập</b><span>'+(n?n+' câu đang chờ em':'Câu làm sai sẽ quay lại đây đúng hẹn')+'</span></a></li></ul></section></main>'+CHAN);
+  noiAnh();noiCuon();
 }
+function noiCuon(){$$('[data-cuon]').forEach(function(e){e.onclick=function(){cuonToi(document.getElementById(e.getAttribute('data-cuon')))}})}
+function gioiThieu(){datCap('');trang(thanh('/','Trang chính')+GIOITHIEU(Object.keys(CL).length)+CHAN);noiCuon();
+  var t=$('[data-toi]');t.onclick=function(v){v.preventDefault();cuonToi($('.cuoi'))}}
+function tiepLop(g){var r=null;L[g].bai.some(function(u){var R=CO[g]&&CO[g][u.so];return R&&R.some(function(t,i){if(st.xong[id(g,u.so,i+1)])return false;r={u:u,b:i+1,t:t};return true})});return r}
 function tenCuoi(){if(!st.cuoi)return '';var p=st.cuoi.split('.'),R=CO[p[0]]&&CO[p[0]][p[1]];return R&&R[p[2]-1]||''}
 function trangLop(g){
   var X=L[g];if(!X)return nha();
-  var h='',ky='';
-  X.bai.forEach(function(u){
-    if(u.ky!==ky){ky=u.ky;h+=(h?'</div></section>':'')+'<section><h2>'+esc(ky)+'</h2><div>'}
-    var d=demXong(g,u.so),co=d[1]>0,cl=clipBai(g,u.so);
-    var ten='<span><b>'+esc(u.ten)+'</b>'+(cl.length?'<span class="mo" style="display:block">'+cl.length+' clip</span>':'')+'</span>';
-    if(co)h+='<ul class="ds" style="border-top:0"><li><a href="#/'+g+'/'+u.so+'"><span class="so">'+u.hs+'</span>'+ten+'<span class="tt'+(d[0]===d[1]?' x':'')+'">'+(d[0]===d[1]?'Đã xong':d[0]?d[0]+'/'+d[1]+' buổi':'Vào học')+'</span></a></li></ul>';
-    else if(cl.length)h+='<details class="u"><summary><span class="so">'+u.hs+'</span>'+ten+'<span class="tt c">Xem clip trước</span></summary><div class="trong"><p>Bài học đang soạn. Em xem clip trước nhé.</p>'+luoi(cl)+'</div></details>';
-    else h+='<div class="u cho"><span class="so">'+u.hs+'</span>'+ten+'<span class="tt c">Đang soạn</span></div>';
-  });
-  trang(thanh('/','Chọn lớp')+'<header class="to"><div class="w rong"><h1>'+mon(g)+' '+g+'</h1><p>'+esc(X.mt)+'</p></div></header><main class="w">'+
-  '<section><h2>Nhịp học gợi ý</h2><p>'+esc(X.nhip)+'</p></section>'+h+'</div></section></main>'+CHAN);
+  datCap(g);
+  var c=capCua(g),K=[],s=buoiLop(g),T=tiepLop(g);
+  X.bai.forEach(function(u){var k=K[K.length-1];if(!k||k.ky!==u.ky){k={ky:u.ky,b:[],x:0,t:0};K.push(k)}var d=demXong(g,u.so);k.b.push([u,d]);k.x+=d[0];k.t+=d[1]});
+  var h=K.map(function(k,i){return '<section class="chu-de" id="cd'+i+'"><div class="dau-cd">'+HINH(MACHCUA(k.ky))+'<h2>'+esc(k.ky)+'</h2></div><ul class="ds">'+k.b.map(function(y){var u=y[0],d=y[1],cl=clipBai(g,u.so).length,
+      ten='<span><b>'+esc(u.ten)+'</b>'+(cl?'<span class="mo">'+cl+' clip</span>':'')+'</span>';
+      return d[1]?'<li'+(d[0]===d[1]?' class="xong"':'')+'><a href="#/'+g+'/'+u.so+'"><span class="so">'+u.hs+'</span>'+ten+'<span class="tt'+(d[0]===d[1]?' x':'')+'">'+(d[0]===d[1]?'Đã xong':d[0]?d[0]+'/'+d[1]+' buổi':'Vào học')+'</span></a></li>':'<li><div class="cho"><span class="so">'+u.hs+'</span>'+ten+'<span class="tt c">Đang soạn</span></div></li>'}).join('')+'</ul></section>'}).join('');
+  var nut=T?'<a class="nut" href="#/'+g+'/'+T.u.so+'/'+T.b+'">'+(s[0]?'Học tiếp':'Bắt đầu')+': bài '+T.u.hs+', buổi '+T.b+'</a>':'<a class="nut" href="#/on">Ôn tập</a>';
+  var vat=c==='th'?'<div class="ban-bit">'+HINH(s[0]?'vui':'bit')+'<p>'+(T?(s[0]?'Mình đã học '+s[0]+' buổi rồi! Hôm nay học “'+esc(T.t)+'” nhé.':'Chào bạn, mình là Bit. Mình cùng học “'+esc(T.t)+'” nhé!'):'Chúng mình học hết rồi! Giờ ôn lại cho nhớ lâu nhé.')+'</p></div>':
+    c==='cs'?'<div class="bang-tinh"><p class="ham" aria-hidden="true"><b>C'+(K.length+2)+'</b><span>=SUM(C2:C'+(K.length+1)+')</span></p><table><thead><tr><th aria-hidden="true"></th><th scope="col">Chủ đề</th><th scope="col">Số buổi</th><th scope="col">Đã học</th></tr></thead><tbody>'+K.map(function(k,i){return '<tr><th aria-hidden="true">'+(i+2)+'</th><td><button type="button" data-cuon="cd'+i+'">'+esc(TENKY(k.ky))+'</button></td><td>'+k.t+'</td><td>'+k.x+'</td></tr>'}).join('')+'<tr class="tong"><th aria-hidden="true">'+(K.length+2)+'</th><td>Tổng</td><td>'+s[1]+'</td><td>'+s[0]+'</td></tr></tbody></table></div>':cuaSo(g);
+  var muc=c==='pt'?'<details class="muc"'+(window.innerWidth>=1000?' open':'')+'><summary>Mục lục '+K.length+' chủ đề</summary><ol>'+K.map(function(k,i){return '<li><button type="button" data-cuon="cd'+i+'">'+esc(k.ky.replace(/^Định hướng ([^.]+)\. Chủ đề \d+\. /,'$1: ').replace(/^Chủ đề \d+\. /,''))+'<span>'+k.x+'/'+k.t+'</span></button></li>'}).join('')+'</ol></details>':'';
+  trang(thanh('/','Chọn lớp')+'<header class="dau-lop"><div class="w rong"><div class="loi"><h1>Tin học '+g+'</h1><p>'+esc(X.mt)+'</p><div class="hg">'+nut+'</div><p class="nhip">'+esc(X.nhip)+'</p></div>'+vat+'</div></header><main class="w rong lop-'+c+'">'+muc+'<div class="cac-cd">'+h+'</div></main>'+CHAN);
+  noiCuon();
 }
 /* ---- clip ---- */
 function clipBai(g,u){return Object.keys(CL).filter(function(m){return CL[m].b.indexOf(g+'.'+u)>=0})}
@@ -121,7 +143,7 @@ function khoClip(m){
   if(x){var b=x.b.filter(function(k){var p=k.split('.');return timBai(p[0],p[1])});
     trang(thanh('/clip','Kho clip')+'<main class="w"><section>'+xemClip(m)+(x.hoi?'<h2>Nghĩ thêm</h2><p>'+esc(x.hoi)+'</p>':'')+'</section>'+(b.length?'<section><h2>Học cùng bài</h2><ul class="ds">'+b.map(function(k){var p=k.split('.'),u=timBai(p[0],p[1]),co=CO[p[0]]&&CO[p[0]][p[1]];return '<li><a href="#/'+p[0]+(co?'/'+p[1]:'')+'"><span class="so">'+p[0]+'</span><span><b>Bài '+u.hs+'. '+esc(u.ten)+'</b><span class="mo">Lớp '+p[0]+'</span></span><span class="tt'+(co?'':' c')+'">'+(co?'Vào học':'Đang soạn')+'</span></a></li>'}).join('')+'</ul></section>':'')+'</main>');return}
   var D={},T=[];Object.keys(CL).forEach(function(k){var d=CL[k].ds;if(!D[d]){D[d]=[];T.push(d)}D[d].push(k)});
-  trang(thanh('/','Trang chính')+'<main class="w rong"><section><h1 style="color:var(--muc);font-size:32px">Kho clip</h1><p>'+Object.keys(CL).length+' clip ngắn. Mỗi clip trả lời một câu hỏi.</p><input class="go" id="tim" type="search" placeholder="Tìm: mật khẩu, vòng lặp, RAM, SQL…" aria-label="Tìm clip"></section>'+T.map(function(d){return '<section class="nc"><h2>'+esc(d)+'</h2>'+luoi(D[d])+'</section>'}).join('')+'<p id="ko" hidden>Chưa có clip nào khớp. Em thử từ ngắn hơn.</p></main>');
+  trang(thanh('/','Trang chính')+'<main class="w rong"><section><h1 class="tr">Kho clip</h1><p>'+Object.keys(CL).length+' clip ngắn. Mỗi clip trả lời một câu hỏi.</p><input class="go" id="tim" type="search" placeholder="Tìm: mật khẩu, vòng lặp, RAM, SQL…" aria-label="Tìm clip"></section>'+T.map(function(d){return '<section class="nc"><h2>'+esc(d)+'</h2>'+luoi(D[d])+'</section>'}).join('')+'<p id="ko" hidden>Chưa có clip nào khớp. Em thử từ ngắn hơn.</p></main>');
   $('#tim').oninput=function(){var q=boDau(this.value.trim().toLowerCase()),c=0;$$('.luoi li').forEach(function(l){var s=l.getAttribute('data-t').indexOf(q)>=0;l.hidden=!s;if(s)c++});$$('.nc').forEach(function(s){s.hidden=!s.querySelector('li:not([hidden])')});$('#ko').hidden=c>0};
 }
 /* ---- chạy lệnh ---- */
@@ -190,23 +212,23 @@ function chamMa(o,ma,xong){
   }}
 function phongThu(ng){ng=THU[ng]?ng:'python';
   var M={python:'ten = input("Bạn tên gì? ")\nprint("Chào", ten)\nfor i in range(1, 6):\n    print(i, "x 2 =", i * 2)',sql:"SELECT ten, lop, diem\nFROM hoc_sinh\nWHERE diem >= 8\nORDER BY diem DESC;",html:'<style>\n  h1 { color: teal; }\n</style>\n<h1>Trang của em</h1>\n<p>Xin chào các bạn!</p>\n<ul>\n  <li>Thích đọc sách</li>\n  <li>Thích lập trình</li>\n</ul>'};
-  trang(thanh('/','Trang chính')+'<main class="w"><section id="ps"><h1 style="color:var(--muc);font-size:32px">Chạy thử</h1><p>Viết lệnh rồi bấm *Chạy thử*. Lần đầu cần có mạng. Khung này không tự lưu, em sao chép lại nếu cần giữ.</p><div class="hg">'.replace('*Chạy thử*','<b>Chạy thử</b>')+Object.keys(THU).map(function(t){return '<a class="nut'+(t===ng?'':' nh')+'" href="#/thu/'+t+'"'+(t===ng?' aria-current="page"':'')+'>'+THU[t]+'</a>'}).join('')+'</div></section></main>');
+  trang(thanh('/','Trang chính')+'<main class="w"><section id="ps"><h1 class="tr">Chạy thử</h1><p>Viết lệnh rồi bấm *Chạy thử*. Lần đầu cần có mạng. Khung này không tự lưu, em sao chép lại nếu cần giữ.</p><div class="hg">'.replace('*Chạy thử*','<b>Chạy thử</b>')+Object.keys(THU).map(function(t){return '<a class="nut'+(t===ng?'':' nh')+'" href="#/thu/'+t+'"'+(t===ng?' aria-current="page"':'')+'>'+THU[t]+'</a>'}).join('')+'</div></section></main>');
   phong($('#ps'),ng,M[ng]);}
 function timBai(g,u){return L[g]&&L[g].bai.filter(function(x){return String(x.so)===String(u)})[0]}
 function trangBai(g,u){
   var X=timBai(g,u),R=doc(g,u);if(!X||!R)return trangLop(g);
-  var d=demXong(g,u);
-  trang(thanh('/'+g,'Lớp '+g)+'<main class="w"><section><p class="loai">'+mon(g)+' '+g+' · '+'Bài '+X.hs+'</p><h1 style="color:var(--muc);font-size:clamp(28px,7vw,40px);line-height:1.2">'+esc(X.ten)+'</h1><div class="vach" role="progressbar" aria-valuenow="'+d[0]+'" aria-valuemax="'+d[1]+'" aria-label="Số buổi đã học"><i style="width:'+d[0]/d[1]*100+'%"></i></div></section>'+
-  '<section><ul class="ds">'+R.buoi.map(function(b,i){var s=st.xong[id(g,u,i+1)];return '<li><a href="#/'+g+'/'+u+'/'+(i+1)+'"><span class="so">'+(i+1)+'</span><span><b>'+esc(b.ten)+'</b><span class="mo">'+esc(b.phu)+' · khoảng '+b.phut+' phút</span></span><span class="tt'+(s?' x':'')+'">'+(s?(s.t?s.d+'/'+s.t+' đúng':'Đã học'):'Vào học')+'</span></a></li>'}).join('')+'</ul></section>'+
+  datCap(g);
+  trang(thanh('/'+g,'Lớp '+g)+'<main class="w trang-bai"><section><p class="loai">'+HINH(MACHCUA(X.ky))+'<span>'+esc(TENKY(X.ky))+'</span></p><h1 class="tr">Bài '+X.hs+'. '+esc(X.ten)+'</h1></section>'+
+  '<section><ul class="ds cac-buoi">'+R.buoi.map(function(b,i){var s=st.xong[id(g,u,i+1)];return '<li'+(s?' class="xong"':'')+'><a href="#/'+g+'/'+u+'/'+(i+1)+'"><span class="so" aria-label="Buổi '+(i+1)+'">'+(i+1)+'</span><span><b>'+esc(b.ten)+'</b><span class="mo">'+esc(b.phu)+' · khoảng '+b.phut+' phút</span></span><span class="tt'+(s?' x':'')+'">'+(s?(s.t?s.d+'/'+s.t+' đúng':'Đã học'):'Vào học')+'</span></a></li>'}).join('')+'</ul></section>'+
   '<section><div class="hg"><a class="nut nh" href="#/'+g+'/'+u+'/so-do">Sơ đồ tư duy của bài</a></div></section>'+
 (clipBai(g,u).length?'<section><h2>Clip của bài</h2>'+luoi(clipBai(g,u))+'</section>':'')+'</main>'+CHAN);
 }
 var MAU=['#4b2a7b','#a81f45','#0f6a63','#9a4a00','#2557a7','#5d6b12'];
 function soDo(g,u){
-  var X=timBai(g,u),R=doc(g,u);if(!R)return trangLop(g);
+  var X=timBai(g,u),R=doc(g,u);if(!R)return trangLop(g);datCap(g);
   function ve(a,o){return a.map(function(x){return '<div class="n" style="--m:'+MAU[x[2]%6]+'"><b>'+esc(x[0])+'</b><ul>'+x[1].map(function(y){return '<li><span>'+hl(y)+'</span></li>'}).join('')+'</ul></div>'}).join('')}
   var a=R.sd.map(function(x,i){return[x[0],x[1],i]});
-  trang(thanh('/'+g+'/'+u,'Về bài học')+'<main class="w rong"><section><h1 style="color:var(--muc);font-size:28px">Sơ đồ tư duy</h1><p>Đọc qua một lượt, bấm *Tự nhớ* để che các ý, nói to từng ý rồi chạm vào để kiểm tra.</p><div class="hg"><button class="nut" id="tn" type="button">Tự nhớ</button><button class="nut nh" type="button" id="in">In sơ đồ</button></div></section><div class="sd"><div class="tam">'+esc(X.ten)+'</div><div class="nhanh trai">'+ve(a.filter(function(x,i){return i%2}))+'</div><div class="nhanh phai">'+ve(a.filter(function(x,i){return !(i%2)}))+'</div></div></main>');
+  trang(thanh('/'+g+'/'+u,'Về bài học')+'<main class="w rong"><section><h1 class="tr">Sơ đồ tư duy</h1><p>Đọc qua một lượt, bấm *Tự nhớ* để che các ý, nói to từng ý rồi chạm vào để kiểm tra.</p><div class="hg"><button class="nut" id="tn" type="button">Tự nhớ</button><button class="nut nh" type="button" id="in">In sơ đồ</button></div></section><div class="sd"><div class="tam">'+esc(X.ten)+'</div><div class="nhanh trai">'+ve(a.filter(function(x,i){return i%2}))+'</div><div class="nhanh phai">'+ve(a.filter(function(x,i){return !(i%2)}))+'</div></div></main>');
   app.innerHTML=app.innerHTML.replace('*Tự nhớ*','<b>Tự nhớ</b>');
   $('#tn').onclick=function(){var c=$('.sd').classList.toggle('che');$$('.sd li').forEach(function(x){x.classList.remove('mo2');if(c)x.tabIndex=0;else x.removeAttribute('tabindex')});this.textContent=c?'Hiện tất cả':'Tự nhớ'};
   $$('.sd li').forEach(function(x){x.onclick=x.onkeydown=function(e){if(e.type==='click'||e.key==='Enter')x.classList.toggle('mo2')}});
@@ -215,7 +237,7 @@ function soDo(g,u){
 function soTay(){
   var h='',n=0;
   Object.keys(window.STAY).forEach(function(g){Object.keys(STAY[g]).forEach(function(u){h+='<section data-g="'+g+'"><h2>Lớp '+g+', bài '+timBai(g,u).hs+': '+esc(timBai(g,u).ten)+'</h2><dl class="tn">'+STAY[g][u].map(function(x){n++;return '<div><dt>'+esc(x[0])+'</dt><dd>'+hl(x[1])+'</dd></div>'}).join('')+'</dl></section>'})});
-  trang(thanh('/','Trang chính')+'<main class="w"><section><h1 style="color:var(--muc);font-size:32px">Sổ tay thuật ngữ</h1><p>'+n+' khái niệm cần nhớ, giải thích ngắn kèm ví dụ.</p><input class="go" id="tim" type="search" placeholder="Tìm: bit, biến, khóa chính, thẻ…" aria-label="Tìm thuật ngữ"></section>'+h+'<p id="ko" hidden>Chưa có khái niệm này. Em thử từ ngắn hơn nhé.</p></main>'+CHAN);
+  trang(thanh('/','Trang chính')+'<main class="w"><section><h1 class="tr">Sổ tay thuật ngữ</h1><p>'+n+' khái niệm cần nhớ, giải thích ngắn kèm ví dụ.</p><input class="go" id="tim" type="search" placeholder="Tìm: bit, biến, khóa chính, thẻ…" aria-label="Tìm thuật ngữ"></section>'+h+'<p id="ko" hidden>Chưa có khái niệm này. Em thử từ ngắn hơn nhé.</p></main>'+CHAN);
   $('#tim').oninput=function(){var q=boDau(this.value.trim().toLowerCase()),c=0;$$('.tn div').forEach(function(d){var s=boDau(d.textContent.toLowerCase()).indexOf(q)>=0;d.hidden=!s;if(s)c++});$$('section[data-g]').forEach(function(s){s.hidden=!s.querySelector('.tn div:not([hidden])')});$('#ko').hidden=c>0};
 }
 
@@ -241,23 +263,23 @@ function hoc(g,u,b){
 }
 function onTap(){
   var a=canOn().filter(layMuc).slice(0,15);
-  if(!a.length){var c=Object.keys(st.on).length;trang(thanh('/','Trang chính')+'<main class="w"><section><h1 style="color:var(--muc);font-size:32px">Ôn tập</h1><p>'+(c?'Hôm nay không có câu nào đến hạn. Còn '+c+' câu sẽ quay lại trong những ngày tới.':'Chưa có câu nào cần ôn. Khi em làm sai một câu, câu đó sẽ xuất hiện ở đây vào hôm sau.')+'</p><div><a class="nut" href="#/">Vào học bài</a></div></section></main>');return}
+  if(!a.length){var c=Object.keys(st.on).length;trang(thanh('/','Trang chính')+'<main class="w"><section><h1 class="tr">Ôn tập</h1><p>'+(c?'Hôm nay không có câu nào đến hạn. Còn '+c+' câu sẽ quay lại trong những ngày tới.':'Chưa có câu nào cần ôn. Khi em làm sai một câu, câu đó sẽ xuất hiện ở đây vào hôm sau.')+'</p><div><a class="nut" href="#/">Vào học bài</a></div></section></main>');return}
   chay(a.map(function(k){return[k,layMuc(k)]}),+a[0].split('.')[0],'Ôn tập','/',function(){return{}});
 }
 function chay(Q,g,ten,ve,xong){
-  var i=0,dung=0,tong=0,chuoi=0;
+  var i=0,dung=0,tong=0,chuoi=0;datCap(g);
   function buoc(){
     clearInterval(dongHo);
     if(i>=Q.length)return het();
     var k=Q[i][0],o=Q[i][1],hai=o.ctx&&o.t!=='read'&&o.t!=='essay'&&o.t!=='note'&&o.t!=='speak'&&o.t!=='clip'&&o.t!=='lab';
-    trang('<div class="w rong"><div class="bar"><a href="#'+ve+'">← Thoát</a><span class="mo">'+esc(ten)+' · '+(i+1)+'/'+Q.length+'</span></div><div class="vach"><i style="width:'+i/Q.length*100+'%"></i></div></div><div class="w'+(hai?' rong hoc hai':' hoc')+'">'+(hai?giay(o.ctx,true):'')+'<div class="cot" id="c"><p class="loai">'+TEN[o.t]+'</p></div></div>');
+    trang('<div class="w rong"><div class="bar"><a href="#'+ve+'">← Thoát</a><span class="mo">'+esc(ten)+' · '+(i+1)+'/'+Q.length+'</span></div>'+oBuoc(i,Q.length,'Các bước của buổi học')+'</div><div class="w'+(hai?' rong hoc hai':' hoc')+'">'+(hai?giay(o.ctx,true):'')+'<div class="cot" id="c"><p class="loai">'+TEN[o.t]+'</p></div></div>');
     noiGiay();VE[o.t](o,k,$('#c'));
   }
   function tiep(c,chu){var d=document.createElement('div');d.className='hg';d.innerHTML='<button class="nut" type="button">'+(chu||'Tiếp tục')+'</button>';c.appendChild(d);var n=d.firstChild;n.onclick=function(){i++;buoc()};return n}
   function cham(c,o,k,d,kem){
     tong++;if(d){dung++;chuoi++}else chuoi=0;ghiOn(k,d);
-    var x=document.createElement('div');x.className='kq '+(d?'d':'s');x.setAttribute('role','status');
-    x.innerHTML='<b>'+(d?khen(g,chuoi):'Chưa đúng. Em xem lại nhé.')+'</b>'+(kem?'<p>'+kem+'</p>':'')+(o.gt?'<p>'+hl(o.gt)+'</p>':'');
+    var x=document.createElement('div');x.className='kq '+(d?'d':'s')+(g<6?' co-bit':'');x.setAttribute('role','status');
+    x.innerHTML='<b>'+(d?khen(g,chuoi):'Chưa đúng. Em xem lại nhé.')+'</b>'+(kem?'<p>'+kem+'</p>':'')+(o.gt?'<p>'+hl(o.gt)+'</p>':'')+(g<6?HINH(d?'vui':'nghi'):'');
     c.appendChild(x);var n=tiep(c);n.focus({preventScroll:true});x.scrollIntoView({block:'nearest'})}
   function de(o){return '<p class="de">'+hl(o.q)+'</p>'+(o.t==='lab'?'':maLenh(o.ma))+(o.go?'<details><summary class="lk">Gợi ý</summary><p>'+hl(o.go)+'</p></details>':'')}
   function them(c,h){var d=document.createElement('div');d.style.display='grid';d.style.gap='16px';d.innerHTML=h;c.appendChild(d);return d}
@@ -314,7 +336,7 @@ function chay(Q,g,ten,ve,xong){
   }
   function het(){
     var r=xong(dung,tong)||{},tl=tong?dung/tong:1;
-    trang('<main class="w" style="padding-top:40px"><section><h1 style="color:var(--muc);font-size:34px;line-height:1.25">'+(tl>=.8?'Em đã hoàn thành rất tốt!':tl>=.5?'Em đã hoàn thành!':'Em đã cố gắng đến cuối!')+'</h1>'+(tong?'<p style="font-size:20px">Đúng <b>'+dung+'/'+tong+'</b> câu.</p><p>'+(dung<tong?'Những câu chưa đúng sẽ quay lại trong mục Ôn tập từ ngày mai.':'Không có câu nào phải ôn lại.')+'</p>':'<p>Em đã làm xong các hoạt động của buổi này.</p>')+'</section><section><h2>Nói lại bằng lời của em</h2><p>Không nhìn lại bài, nói to ba điều em nhớ nhất từ buổi học này. Chỗ nào chưa nói được thì xem lại'+(r.sd?' trên sơ đồ':'')+'.</p></section><div class="hg">'+(r.nx?'<a class="nut" href="#'+r.nx+'">Học buổi tiếp theo</a>':'')+(r.sd?'<a class="nut nh" href="#'+r.sd+'">Xem sơ đồ tư duy</a>':'')+'<a class="nut nh" href="#'+ve+'">'+(r.sd?'Về bài học':'Về trang chính')+'</a></div></main>');
+    trang('<main class="w ket-qua"><section>'+(g<6?HINH('vui','to'):'')+'<h1 class="tr">'+(tl>=.8?'Em đã hoàn thành rất tốt!':tl>=.5?'Em đã hoàn thành!':'Em đã cố gắng đến cuối!')+'</h1>'+(tong?'<p style="font-size:20px">Đúng <b>'+dung+'/'+tong+'</b> câu.</p><p>'+(dung<tong?'Những câu chưa đúng sẽ quay lại trong mục Ôn tập từ ngày mai.':'Không có câu nào phải ôn lại.')+'</p>':'<p>Em đã làm xong các hoạt động của buổi này.</p>')+'</section><section><h2>Nói lại bằng lời của em</h2><p>Không nhìn lại bài, nói to ba điều em nhớ nhất từ buổi học này. Chỗ nào chưa nói được thì xem lại'+(r.sd?' trên sơ đồ':'')+'.</p></section><div class="hg">'+(r.nx?'<a class="nut" href="#'+r.nx+'">Học buổi tiếp theo</a>':'')+(r.sd?'<a class="nut nh" href="#'+r.sd+'">Xem sơ đồ tư duy</a>':'')+'<a class="nut nh" href="#'+ve+'">'+(r.sd?'Về bài học':'Về trang chính')+'</a></div></main>');
   }
   buoc();
 }
@@ -322,7 +344,7 @@ function chay(Q,g,ten,ve,xong){
 var daTai={};
 function nap(a,xong){
   var S=[],con,hong=false;
-  a.forEach(function(g){if(g==='ST'){if(!daTai['so-tay.js'])S.push('so-tay.js');return}Object.keys(CO[g]||{}).forEach(function(u){var f='bai/l'+g+'-'+u+'.js';if(!daTai[f])S.push(f)})});
+  a.forEach(function(g){if(g==='ST'){if(!daTai['so-tay.js'])S.push('so-tay.js');return}var m=String(g).split('.');g=m[0];(m[1]?[m[1]]:Object.keys(CO[g]||{})).forEach(function(u){if(!CO[g]||!CO[g][u])return;var f='bai/l'+g+'-'+u+'.js';if(!daTai[f])S.push(f)})});
   con=S.length;if(!con)return xong(true);
   trang('<main class="w" style="padding-top:60px"><p class="mo" role="status">Đang mở bài…</p></main>');
   S.forEach(function(f){var s=document.createElement('script');
@@ -335,14 +357,15 @@ function di(){
   clearInterval(dongHo);
   var p=location.hash.replace(/^#\/?/,'').split('/'),n=++luot,a=[];
   if(p[0]==='so-tay')a=['ST'];
-  else if(p[0]==='on')canOn().forEach(function(k){var g=k.split('.')[0];if(a.indexOf(g)<0)a.push(g)});
-  else if(p[0]&&p[1]&&p[0]!=='clip'&&p[0]!=='thu')a=[p[0]];
+  else if(p[0]==='on')canOn().forEach(function(k){var g=k.split('.').slice(0,2).join('.');if(a.indexOf(g)<0)a.push(g)});
+  else if(p[0]&&p[1]&&p[0]!=='clip'&&p[0]!=='thu')a=[p[0]+'.'+p[1]];
   nap(a,function(duoc){if(n!==luot)return;
     if(!duoc){trang(thanh('/','Trang chính')+'<main class="w"><section><p>Chưa tải được bài học. Em kiểm tra mạng rồi bấm nút bên dưới nhé.</p><div><button class="nut" id="lai" type="button">Tải lại</button></div></section></main>');$('#lai').onclick=di;return}
     mo(p)});
 }
 function mo(p){
-  if(!p[0])nha();else if(p[0]==='on')onTap();else if(p[0]==='so-tay')soTay();else if(p[0]==='clip')khoClip(p[1]);else if(p[0]==='thu')phongThu(p[1]);
+  if(!/^\d/.test(p[0]))datCap('');
+  if(!p[0])nha();else if(p[0]==='gioi-thieu')gioiThieu();else if(p[0]==='on')onTap();else if(p[0]==='so-tay')soTay();else if(p[0]==='clip')khoClip(p[1]);else if(p[0]==='thu')phongThu(p[1]);
   else if(!p[1])trangLop(p[0]);else if(!p[2])trangBai(p[0],p[1]);else if(p[2]==='so-do')soDo(p[0],p[1]);else hoc(p[0],p[1],p[2]);
 }
 window.addEventListener('hashchange',di);
