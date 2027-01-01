@@ -214,7 +214,7 @@ function soDo(g,u){
 }
 function soTay(){
   var h='',n=0;
-  Object.keys(B).forEach(function(g){Object.keys(B[g]).forEach(function(u){var R=doc(g,u);h+='<section data-g="'+g+'"><h2>Lớp '+g+', bài '+timBai(g,u).hs+': '+esc(timBai(g,u).ten)+'</h2><dl class="tn">'+R.tn.map(function(x){n++;return '<div><dt>'+esc(x[0])+'</dt><dd>'+hl(x[1])+'</dd></div>'}).join('')+'</dl></section>'})});
+  Object.keys(window.STAY).forEach(function(g){Object.keys(STAY[g]).forEach(function(u){h+='<section data-g="'+g+'"><h2>Lớp '+g+', bài '+timBai(g,u).hs+': '+esc(timBai(g,u).ten)+'</h2><dl class="tn">'+STAY[g][u].map(function(x){n++;return '<div><dt>'+esc(x[0])+'</dt><dd>'+hl(x[1])+'</dd></div>'}).join('')+'</dl></section>'})});
   trang(thanh('/','Trang chính')+'<main class="w"><section><h1 style="color:var(--muc);font-size:32px">Sổ tay thuật ngữ</h1><p>'+n+' khái niệm cần nhớ, giải thích ngắn kèm ví dụ.</p><input class="go" id="tim" type="search" placeholder="Tìm: bit, biến, khóa chính, thẻ…" aria-label="Tìm thuật ngữ"></section>'+h+'<p id="ko" hidden>Chưa có khái niệm này. Em thử từ ngắn hơn nhé.</p></main>'+CHAN);
   $('#tim').oninput=function(){var q=boDau(this.value.trim().toLowerCase()),c=0;$$('.tn div').forEach(function(d){var s=boDau(d.textContent.toLowerCase()).indexOf(q)>=0;d.hidden=!s;if(s)c++});$$('section[data-g]').forEach(function(s){s.hidden=!s.querySelector('.tn div:not([hidden])')});$('#ko').hidden=c>0};
 }
@@ -322,7 +322,7 @@ function chay(Q,g,ten,ve,xong){
 var daTai={};
 function nap(a,xong){
   var S=[],con,hong=false;
-  a.forEach(function(g){Object.keys(CO[g]||{}).forEach(function(u){var f='bai/l'+g+'-'+u+'.js';if(!daTai[f])S.push(f)})});
+  a.forEach(function(g){if(g==='ST'){if(!daTai['so-tay.js'])S.push('so-tay.js');return}Object.keys(CO[g]||{}).forEach(function(u){var f='bai/l'+g+'-'+u+'.js';if(!daTai[f])S.push(f)})});
   con=S.length;if(!con)return xong(true);
   trang('<main class="w" style="padding-top:60px"><p class="mo" role="status">Đang mở bài…</p></main>');
   S.forEach(function(f){var s=document.createElement('script');
@@ -334,7 +334,7 @@ var luot=0;
 function di(){
   clearInterval(dongHo);
   var p=location.hash.replace(/^#\/?/,'').split('/'),n=++luot,a=[];
-  if(p[0]==='so-tay')a=Object.keys(CO);
+  if(p[0]==='so-tay')a=['ST'];
   else if(p[0]==='on')canOn().forEach(function(k){var g=k.split('.')[0];if(a.indexOf(g)<0)a.push(g)});
   else if(p[0]&&p[1]&&p[0]!=='clip'&&p[0]!=='thu')a=[p[0]];
   nap(a,function(duoc){if(n!==luot)return;
