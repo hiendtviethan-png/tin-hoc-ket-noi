@@ -27,7 +27,8 @@ function doc(g,u){
     if(h==='=SD'){mode='sd';l.shift()}
     if(h==='=TN'){mode='tn';l.shift()}
     if(mode){l.forEach(function(x){var i=x.indexOf(':');if(mode==='sd')R.sd.push([x.slice(0,i),x.slice(i+1).split(';').map(function(y){return y.trim()})]);else R.tn.push([x.slice(0,i),x.slice(i+1).trim()])});return}
-    cur.items.push(muc(l,cur));
+    // clip trọng tâm (mã B..) thêm sau, không chiếm số thứ tự để câu ôn tập đã lưu vẫn đúng
+    var mu=muc(l,cur);cur.items.push(mu);mu.stt=mu.t==='clip'&&mu.q.charAt(0)==='B'?'c':(cur.dem=(cur.dem||0)+1)-1;
   });
   return cache[k]=R;
 }
@@ -79,7 +80,7 @@ function ghiOn(k,dung){var o=st.on[k];
   if(!dung)st.on[k]={h:0,d:ngay()+1};
   else if(o&&o.d<=ngay()){o.h++;if(o.h>=HEN.length)delete st.on[k];else o.d=ngay()+HEN[o.h]}
   luu()}
-function layMuc(k){var p=k.split('.'),R=doc(p[0],p[1]),b=R&&R.buoi[p[2]-1];return b&&b.items[p[3]]}
+function layMuc(k){var p=k.split('.'),R=doc(p[0],p[1]),b=R&&R.buoi[p[2]-1];return b&&b.items.filter(function(x){return x.stt==p[3]})[0]}
 
 /* ---- các trang ---- */
 function capCua(g){g=+g;return !g?'':g<6?'th':g<10?'cs':'pt'}
@@ -275,7 +276,7 @@ var dongHo=null;
 function hoc(g,u,b){
   var R=doc(g,u),X=R&&R.buoi[b-1];if(!X)return trangBai(g,u);
   st.cuoi=id(g,u,b);luu();
-  chay(X.items.map(function(x,i){return[id(g,u,b)+'.'+i,x]}),+g,X.ten,'/'+g+'/'+u,function(d,t){
+  chay(X.items.map(function(x,i){return[id(g,u,b)+'.'+x.stt,x]}),+g,X.ten,'/'+g+'/'+u,function(d,t){
     st.xong[id(g,u,b)]={d:d,t:t,n:ngay()};
     var nx=R.buoi[b]?'/'+g+'/'+u+'/'+(+b+1):'';st.cuoi=nx?id(g,u,+b+1):id(g,u,b);luu();
     return{nx:nx,sd:'/'+g+'/'+u+'/so-do'}});
