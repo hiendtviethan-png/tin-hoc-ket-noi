@@ -18,7 +18,7 @@ function en(s,w){
 }
 function cau(e,w){return '<span class="en" lang="en">'+(w?boc(hl(e)):hl(e))+'</span>'}
 function song(s,w){return hl(s)+en(s,w)}
-var UI={'Kiến thức':'Learn','Xem clip':'Watch','Thực hành trên máy':'Practise on the computer','Chọn câu trả lời đúng':'Choose the correct answer','Xếp nhóm':'Put into groups','Sắp xếp theo thứ tự':'Put in order','Tìm trong câu':'Find it in the sentence','Gõ câu trả lời':'Type your answer','Viết câu trả lời':'Write your answer','Làm sản phẩm':'Make something','Trình bày':'Present','Đọc bài':'Read','Tiếp tục':'Continue','Em đã hiểu':'Got it','Em đã xem xong':'I have watched it','Em đã đọc xong':'I have finished reading','Kiểm tra':'Check'};
+var UI={'Kiến thức':'Learn','Xem clip':'Watch','Thực hành trên máy':'Practise on the computer','Chọn câu trả lời đúng':'Choose the correct answer','Xếp nhóm':'Put into groups','Sắp xếp theo thứ tự':'Put in order','Tìm trong câu':'Find it in the sentence','Gõ câu trả lời':'Type your answer','Viết câu trả lời':'Write your answer','Làm sản phẩm':'Make something','Xử lí tình huống':'Solve a real situation','Bước':'Step','Bước tiếp theo':'Next step','Đúng rồi.':'Correct.','Chưa hợp lí.':'Not the best choice.','Đọc bài':'Read','Tiếp tục':'Continue','Em đã hiểu':'Got it','Em đã xem xong':'I have watched it','Em đã đọc xong':'I have finished reading','Kiểm tra':'Check'};
 function ui(s){return esc(s)+(UI[s]?'<span class="en-n" lang="en"> · '+UI[s]+'</span>':'')}
 function kemEn(s){return s?'<span class="en-n" lang="en"> · '+esc(s)+'</span>':''}
 

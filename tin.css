@@ -245,7 +245,6 @@ input.go:focus,textarea:focus{border-color:var(--muc);outline:none}
 .tick{display:grid;gap:4px}.tick label{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;padding:7px 0;cursor:pointer}
 .tick input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--muc)}
 .mau{background:var(--nhat);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
-.dem{font-size:38px;font-weight:800;color:var(--muc);font-variant-numeric:tabular-nums}
 /* sơ đồ tư duy */
 .sd{display:grid;gap:18px;justify-items:stretch}
 .sd .tam{justify-self:center;background:var(--muc);color:#fff;font-weight:700;padding:14px 22px;border-radius:30px;text-align:center;max-width:320px}
@@ -420,3 +419,10 @@ select.go{width:100%;border:2px solid var(--ke);border-radius:10px;padding:10px 
 .the-tn{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:12px;background:var(--nhat);border:2px solid var(--muc);border-radius:var(--bo);padding:14px 16px;text-decoration:none;color:var(--chu)}.the-tn:hover{background:#fff}.the-tn b{display:block}.the-tn .so{background:var(--muc);color:#fff;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;font-weight:800;font-size:20px}.the-tn .tt{font-weight:700;color:var(--muc)}
 .diem-tn{text-align:center;justify-items:center}.so-diem{font-size:34px;color:var(--mo);line-height:1}.so-diem b{font:800 76px/1 var(--td),sans-serif;color:var(--muc)}
 .xem-lai{list-style:none;padding:0;display:grid;gap:14px}.xem-lai li{border-left:5px solid var(--muc);padding:4px 0 4px 16px;display:grid;gap:4px}
+
+/* xử lí tình huống */
+.chuyen{background:var(--nhat);border-left:6px solid var(--muc);border-radius:var(--bo);padding:14px 16px;font-weight:600;white-space:pre-line}
+[data-cap=th] .chuyen{font-size:19.5px}
+.mot-buoc{display:grid;gap:12px;scroll-margin-top:12px}.mot-buoc+.mot-buoc{border-top:2px dashed var(--ke);padding-top:18px}
+.buoc-th{margin:0;font-weight:700;color:var(--muc)}
+.vi-sao{margin:0;border-radius:var(--bo);padding:12px 14px;background:var(--dn)}.vi-sao.d{background:var(--xn)}.vi-sao b{color:var(--do)}.vi-sao.d b{color:var(--xanh)}
